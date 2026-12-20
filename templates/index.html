@@ -1,0 +1,150 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>VRL Booker</title>
+<style>
+:root{--ink:#1c1b22;--mut:#6b6a73;--line:#e6e2d6;--bg:#f7f5ee;--card:#fff;--navy:#2b3a9f;--yel:#f5c400;--red:#c8102e;--ok:#1b7f4b;--warn:#b26a00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:28px 18px 60px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--yel);display:grid;place-items:center;font-weight:800;color:var(--navy);font-size:20px}
+h1{font-size:20px;margin:0}.route{color:var(--mut);font-size:13px;margin-top:1px}
+.pill{font-size:12px;font-weight:600;padding:5px 11px;border-radius:99px;background:#ececec;color:#555}
+.pill.run{background:#e8edff;color:var(--navy)}.pill.need{background:#fff1d6;color:var(--warn)}.pill.done{background:#dff5e8;color:var(--ok)}.pill.err{background:#fde4e8;color:var(--red)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.card h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 12px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mut);font-weight:600}
+input,select{font:inherit;color:var(--ink);padding:10px 12px;border:1px solid #d9d5c8;border-radius:10px;background:#fcfbf8;outline:none;transition:.15s}
+input:focus,select:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(43,58,159,.12);background:#fff}
+.seat input{font-size:20px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--navy)}
+.sum{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sum b{display:block;font-size:15px}.sum span{color:var(--mut);font-size:13px}
+.link{background:none;border:0;color:var(--navy);font-weight:600;cursor:pointer;padding:6px 8px;border-radius:8px}.link:hover{background:#eef0ff}
+#edit{display:none;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+#edit.open{display:block}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 4px}
+button.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 20px;cursor:pointer;transition:.15s}
+.go{background:var(--navy);color:#fff;flex:1;min-width:160px}.go:hover{background:#222f85}.go:disabled{opacity:.5;cursor:not-allowed}
+.res{background:var(--yel);color:#3b2f00;display:none}.stop{background:#efece2;color:#444}
+.steps{display:flex;gap:6px;margin-bottom:12px}
+.step{flex:1;text-align:center;font-size:11px;font-weight:600;color:#9a988f;padding-top:9px;border-top:4px solid #e6e2d6;border-radius:2px}
+.step.done{color:var(--ok);border-color:var(--ok)}.step.now{color:var(--navy);border-color:var(--navy)}
+.loopbox{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-top:14px;padding:12px 14px;background:#f3f1e8;border-radius:12px}
+label.chk{flex-direction:row;align-items:flex-start;gap:10px;color:var(--ink);font-weight:500;font-size:14px}
+label.chk input{width:18px;height:18px;margin-top:2px;accent-color:var(--navy)}label.chk small{color:var(--mut);font-weight:400;font-size:12px}
+label.hold{min-width:110px}
+.alert{display:none;background:#fde4e8;color:#9b0c24;border:1px solid #f5b8c2;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-weight:600}
+.fare{display:none;background:#eef0ff;color:var(--navy);border-radius:10px;padding:9px 12px;font-weight:700;margin-bottom:10px}
+#log{background:#14151c;color:#cfd3e6;border-radius:12px;padding:12px 14px;height:210px;overflow:auto;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
+#log div.m{color:#ffcf66}#log div.e{color:#ff8a9a}#log div.d{color:#7ee2a8}#log div.s{color:#8a8fa8}
+.note{color:var(--mut);font-size:12px;margin-top:10px}
+</style>
+<div class=wrap>
+<header>
+  <div class=brand><div class=logo>V</div><div><h1>VRL Booker</h1><div class=route id=route>Vijayapura → Bengaluru</div></div></div>
+  <span class=pill id=pill>Idle</span>
+</header>
+
+<div class=card>
+  <h2>This trip</h2>
+  <div class=grid>
+    <label>Date<input type=date id=date></label>
+    <label>Departure time<input type=time id=time></label>
+    <label class=seat>Seat(s)<input id=seats placeholder="U7  or  U7, U8" autocomplete=off></label>
+    <label>Bus name contains<input id=bus_name placeholder="Eicher"></label>
+    <label>Time tolerance (± min)<input type=number id=tolerance min=0></label>
+    <label>Keep watching for (min, 0 = off)<input type=number id=watch min=0></label>
+  </div>
+  <div class=loopbox>
+    <label class=chk><input type=checkbox id=loop> <span><b>Keep retrying until I press Stop</b><br><small>After the payment screen is reached the seat is held; once the hold expires it starts over from the beginning with the same details, hands-free.</small></span></label>
+    <label class=hold>Hold time (min)<input type=number id=hold min=1></label>
+  </div>
+</div>
+
+<div class=card>
+  <h2>Saved details</h2>
+  <div class=sum><div><b id=sumName>—</b><span id=sumRest>Add your details once; they’re reused every time.</span></div>
+  <button class=link id=toggle type=button>Edit</button></div>
+  <div id=edit>
+    <div class=grid>
+      <label>From<input id=from></label><label>To<input id=to></label>
+      <label>First name<input id=first_name></label><label>Last name<input id=last_name></label>
+      <label>Gender<select id=gender><option>Male</option><option>Female</option></select></label>
+      <label>Age<input type=number id=age min=1></label>
+      <label>Mobile<input id=phone inputmode=tel></label><label>Email<input id=email type=email></label>
+      <label>Boarding point<input id=boarding></label><label>Dropping point<input id=dropping></label>
+    </div>
+    <div class=actions><button class="btn go" id=save type=button>Save details</button></div>
+  </div>
+</div>
+
+<div class=alert id=alert></div>
+<div class=actions>
+  <button class="btn go" id=go>Start booking</button>
+  <button class="btn res" id=resume>I did it — resume</button>
+  <button class="btn stop" id=stop>Stop</button>
+</div>
+
+<div class=card style="margin-top:14px">
+  <h2>Progress</h2>
+  <div class=steps id=steps></div>
+  <div class=fare id=fare></div>
+  <div id=log><div class=s>Ready. A Chromium window will open; you pay by scanning the UPI QR.</div></div>
+  <div class=note>If a step can’t be automated, the browser waits — do it by hand, then press “I did it — resume”.</div>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const DET=['from','to','first_name','last_name','gender','age','phone','email','boarding','dropping'];
+const TRIP=['time','tolerance','seats','bus_name','watch','hold'];
+const STAGES=[['Bus',/Selected bus/],['Seat',/Clicked seat/],['Points',/Chose dropping/],['Details',/Clicked 'continue'/i],['Fare',/Fare page/],['QR',/DONE/]];
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});
+
+function summary(){
+  const n=[$('first_name').value,$('last_name').value].filter(Boolean).join(' ');
+  $('sumName').textContent=n||'No details saved yet';
+  const bits=[$('age').value&&$('age').value+' yrs',$('gender').value,$('phone').value&&('•••'+$('phone').value.slice(-4)),$('boarding').value&&($('boarding').value+' → '+$('dropping').value)].filter(Boolean);
+  $('sumRest').textContent=bits.length?bits.join(' · '):'Add your details once; they’re reused every time.';
+  $('route').textContent=($('from').value||'?')+' → '+($('to').value||'?');
+}
+async function init(){
+  const d=new Date();$('date').value=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  try{
+    const p=await (await fetch('/api/profile')).json();
+    DET.forEach(k=>$(k).value=p.details[k]??'');TRIP.forEach(k=>$(k).value=p.trip[k]??'');$('loop').checked=!!p.trip.loop;
+    if(!p.details.first_name)$('edit').classList.add('open');
+  }catch(e){}
+  summary();
+}
+$('toggle').onclick=()=>{const o=$('edit').classList.toggle('open');$('toggle').textContent=o?'Close':'Edit'};
+$('save').onclick=async()=>{await post('/api/profile',Object.fromEntries(DET.map(k=>[k,$(k).value])));summary();$('edit').classList.remove('open');$('toggle').textContent='Edit'};
+$('go').onclick=async()=>{
+  if(!$('seats').value.trim()){$('seats').focus();return}
+  await post('/api/profile',Object.fromEntries(DET.map(k=>[k,$(k).value])));summary();
+  const body={date:$('date').value,loop:$('loop').checked,...Object.fromEntries(TRIP.map(k=>[k,$(k).value]))};
+  const r=await post('/api/start',body);if(!r.ok)alert((await r.json()).error);
+};
+$('resume').onclick=()=>post('/api/resume');$('stop').onclick=()=>post('/api/stop');
+
+function render(d){
+  const L=d.log,all=L.join('\n');const ai=all.lastIndexOf('=== Attempt'),txt=ai>=0?all.slice(ai):all;
+  $('log').innerHTML=L.map(l=>`<div class="${/^\[manual\]/.test(l)?'m':/ERROR/.test(l)?'e':/^DONE/.test(l)?'d':/^\s/.test(l)?'s':''}">${l.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</div>`).join('')||'<div class=s>Ready.</div>';
+  $('log').scrollTop=1e9;
+  let hit=-1;STAGES.forEach((s,i)=>{if(s[1].test(txt))hit=i});
+  $('steps').innerHTML=STAGES.map((s,i)=>`<div class="step ${i<=hit?'done':i==hit+1&&d.running?'now':''}">${s[0]}</div>`).join('');
+  const fm=txt.match(/Total INR ([\d.,]+)/);$('fare').style.display=fm?'block':'none';if(fm)$('fare').textContent='Fare: ₹'+fm[1];
+  const lm=L.map((l,i)=>/^\[manual\] (?!resuming)/.test(l)?i:-1).filter(i=>i>=0).pop(),lr=L.map((l,i)=>/^\[manual\] resuming/.test(l)?i:-1).filter(i=>i>=0).pop();
+  const need=d.running&&lm!==undefined&&(lr===undefined||lm>lr);
+  const sm=txt.match(/SEAT UNAVAILABLE: ([^\n]*)/),fm2=txt.match(/Seats still free: ([^\n]*)/);
+  $('alert').style.display=sm?'block':'none';
+  if(sm){$('alert').innerHTML='⚠ '+sm[1].replace(/[<>&]/g,'')+(fm2?'<div style="font-weight:500;margin-top:4px">Free seats: '+fm2[1].replace(/[<>&]/g,'')+'</div>':'');if(!window._notified){window._notified=1;document.title='Seat booked!';try{Notification.requestPermission().then(p=>p==='granted'&&new Notification('VRL Booker',{body:sm[1]}))}catch(e){}}}else{window._notified=0;document.title='VRL Booker'}
+  const done=/^DONE/m.test(txt),err=/ERROR/.test(txt)&&!d.running;
+  $('resume').style.display=need?'block':'none';$('stop').style.background=d.running?'#c8102e':'';$('stop').style.color=d.running?'#fff':'';$('go').disabled=d.running;
+  const [c,t]=sm?['err',$('loop').checked&&d.running?'Seat busy · retrying':'Seat taken']:err?['err','Error']:need?['need','Needs you']:done?['done',$('loop').checked&&d.running?'Seat held · will retry':'Scan the QR']:d.running?['run','Running…']:['','Idle'];
+  $('pill').className='pill '+c;$('pill').textContent=t;}
+setInterval(async()=>{try{render(await (await fetch('/api/log')).json())}catch(e){}},1200);
+['first_name','last_name','age','gender','phone','boarding','dropping','from','to'].forEach(k=>$(k).addEventListener('input',summary));
+init();
+</script>

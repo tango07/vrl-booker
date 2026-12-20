@@ -1,0 +1,7 @@
+saved_details.json
+profile/
+debug/
+.venv/
+__pycache__/
+.access_key
+.DS_Store
